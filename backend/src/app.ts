@@ -51,8 +51,12 @@ app.use((request, response, next) => {
   response.on('finish', () => console.info(JSON.stringify({ level: 'info', requestId, method: request.method, path: request.path, status: response.statusCode, durationMs: Math.round(performance.now() - startedAt), time: new Date().toISOString() })));
   next();
 });
-app.get(['/health', '/api/health'], (_request, response) => response.json({ status: 'ok' }));
+app.get(['/health', '/api/health'], (_request, response) => {
+  response.setHeader('Cache-Control', 'no-store');
+  response.json({ status: 'ok' });
+});
 app.get(['/ready', '/api/ready'], (_request, response) => {
+  response.setHeader('Cache-Control', 'no-store');
   const tmdbConfigured = Boolean(process.env.TMDB_API_KEY);
   const supabaseAuthConfigured = Boolean(env.SUPABASE_URL && (env.SUPABASE_PUBLISHABLE_KEY ?? env.SUPABASE_ANON_KEY));
   const supabaseWritesConfigured = Boolean(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY);
