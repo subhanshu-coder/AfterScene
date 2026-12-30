@@ -36,7 +36,7 @@ The repository is published at `https://subhanshu-coder.github.io/AfterScene/` u
 ## API
 
 - `GET /health` — process health
-- `GET /ready` — readiness and configured TMDB dependency
+- `GET /ready` — readiness for TMDB, Supabase auth, and Supabase database writes
 - `GET /api/movies/trending` — cached weekly trending films
 - `GET /api/movies/search?q=...` — validated, rate limited movie search
 
