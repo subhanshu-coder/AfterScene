@@ -31,7 +31,7 @@ Set `TMDB_API_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (or `SUPABASE_ANO
 
 ## GitHub Pages deployment
 
-The repository is published at `https://subhanshu-coder.github.io/AfterScene/` using the `pages.yml` workflow. That workflow builds the Vite app with the `/AfterScene/` asset base and calls the Render API at `https://afterscene.onrender.com`. Add the Supabase project URL and publishable key as GitHub Actions repository variables named `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` so sign-in works on the static site. The backend allows the Pages origin through CORS. GitHub Pages is static hosting; it does not run the Express server.
+The repository is published at `https://subhanshu-coder.github.io/AfterScene/` using the `pages.yml` workflow. That workflow builds the Vite app with the `/AfterScene/` asset base and calls the Render API at `https://afterscene.onrender.com`. Add the Supabase project URL and publishable key as GitHub Actions repository variables named `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` so sign-in works on the static site. The backend allows the Pages origin through CORS. In Supabase Auth URL settings, include `https://subhanshu-coder.github.io/AfterScene/` in the allowed redirect URLs. GitHub Pages is static hosting; it does not run the Express server.
 
 ## API
 
