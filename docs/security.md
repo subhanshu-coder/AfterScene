@@ -3,7 +3,7 @@
 - Keep TMDB and Supabase service-role keys in backend environment variables only.
 - The browser receives only the Supabase URL and anon key; PostgreSQL RLS remains mandatory.
 - API writes verify the caller’s Supabase access token before using the service role.
-- Helmet, same-origin CORS, bounded JSON bodies, request IDs, and search rate limits are enabled.
+- Helmet, explicit CORS origin checks, bounded JSON bodies, request IDs, and search rate limits are enabled. The Express app trusts one reverse proxy hop for Render/Vercel forwarded request metadata; keep that deployment topology in place.
 - Passwords are handled by Supabase Auth and never stored by Afterscene.
 - User text fields are bounded in both SQL constraints and API validation where implemented.
 
