@@ -40,6 +40,8 @@ The repository is published at `https://subhanshu-coder.github.io/AfterScene/` u
 - `GET /api/movies/trending` — cached weekly trending films
 - `GET /api/movies/search?q=...` — validated, rate limited movie search
 
+Use `/health` for liveness only. Use `/ready` before routing traffic: it returns HTTP 503 when TMDB, Supabase authentication, or Supabase write credentials are missing, without returning any credential values.
+
 The backend caches TMDB responses in process memory for five minutes, with a ten-minute cache for release schedules. Public trending, details, schedule, streaming, mood, anime, Hotstar, and trailer responses also use short browser and shared CDN cache lifetimes. Authenticated user data is never served with public cache headers. Per-instance memory is bounded; shared CDN caching helps reduce repeated TMDB requests across serverless instances.
 
 ## Database and security
