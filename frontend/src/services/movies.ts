@@ -28,13 +28,49 @@ async function readJson<T>(response: Response): Promise<T> {
   }
 }
 
+const transientRetryDelays = [2_000, 4_000, 7_000, 10_000, 12_000];
+
+function waitBeforeRetry(delay: number, signal?: AbortSignal): Promise<void> {
+  if (signal?.aborted) return Promise.reject(new DOMException('Request aborted.', 'AbortError'));
+  return new Promise((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      signal?.removeEventListener('abort', abort);
+      resolve();
+    }, delay);
+    const abort = () => {
+      window.clearTimeout(timer);
+      signal?.removeEventListener('abort', abort);
+      reject(new DOMException('Request aborted.', 'AbortError'));
+    };
+    signal?.addEventListener('abort', abort, { once: true });
+  });
+}
+
+async function fetchMovieApi(url: URL, signal?: AbortSignal): Promise<Response> {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      const response = await fetch(url, { method: 'GET', signal });
+      const contentType = response.headers.get('content-type') ?? '';
+      const isJson = contentType.includes('application/json') || contentType.includes('+json');
+      const isTemporaryGatewayPage = [502, 503, 504].includes(response.status) && !isJson;
+      if (!isTemporaryGatewayPage || attempt >= transientRetryDelays.length) return response;
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      if (attempt >= transientRetryDelays.length) throw new Error('The movie service could not be reached. Check your connection and try again.');
+    }
+    await waitBeforeRetry(transientRetryDelays[attempt], signal);
+  }
+}
+
 async function requestMovieApi<T extends MovieApiError>(path: string, params: MovieApiParams, signal: AbortSignal | undefined, fallback: string): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(movieApiUrl(path, params), { method: 'GET', signal });
+    response = await fetchMovieApi(movieApiUrl(path, params), signal);
   } catch (error) {
     if (signal?.aborted) throw error;
-    throw new Error('The movie service could not be reached. Check your connection and try again.');
+    throw error instanceof Error && error.message === 'The movie service could not be reached. Check your connection and try again.'
+      ? error
+      : new Error('The movie service could not be reached. Check your connection and try again.');
   }
   const body = await readJson<T>(response);
   if (!response.ok) {
