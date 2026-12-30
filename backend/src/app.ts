@@ -37,7 +37,7 @@ app.use((request, response, next) => {
   return cors({
     origin(origin, callback) {
       if (!origin || origin === requestOrigin || origin === env.CLIENT_URL || deploymentOrigins.includes(origin) || (process.env.NODE_ENV !== 'production' && localOrigins.has(origin))) return callback(null, true);
-      return callback(new Error('Origin is not allowed by CORS.'));
+      return callback(Object.assign(new Error('Origin is not allowed by CORS.'), { statusCode: 403 }));
     },
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     maxAge: 600,
