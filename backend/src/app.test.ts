@@ -45,6 +45,12 @@ test('health aliases return the same liveness response without caching', async (
   assert.equal(response.headers.get('cache-control'), 'no-store');
 });
 
+test('unknown browser origins receive a forbidden response', async () => {
+  const response = await fetch(`${apiUrl}/health`, { headers: { origin: 'https://untrusted.example' } });
+  assert.equal(response.status, 403);
+  assert.equal(response.headers.get('access-control-allow-origin'), null);
+});
+
 test('movie discovery explains when the server TMDB key is missing', async () => {
   if (process.env.TMDB_API_KEY) return;
   const response = await fetch(`${apiUrl}/api/movies/trending`);
