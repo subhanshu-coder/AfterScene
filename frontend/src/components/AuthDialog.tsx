@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 type AuthDialogProps = { mode: 'signin' | 'signup'; onClose: () => void; onSuccess: (name: string) => void; onModeChange: (mode: 'signin' | 'signup') => void; required?: boolean };
 
 export default function AuthDialog({ mode, onClose, onSuccess, onModeChange, required = false }: AuthDialogProps) {
+  const brandMark = `${import.meta.env.BASE_URL}afterscene-mark.svg`;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
@@ -48,17 +49,17 @@ export default function AuthDialog({ mode, onClose, onSuccess, onModeChange, req
     if (!supabase) return setError('Add your Supabase configuration before using account recovery.');
     if (!email) return setError('Enter your account email first.');
     setBusy(true);
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}` });
     setBusy(false);
     if (resetError) setError(resetError.message);
     else setNotice('If an account exists for that email, a password reset link is on its way.');
   }
 
   return <div className={`auth-backdrop ${required ? 'auth-gate' : ''}`} role={required ? undefined : 'presentation'} onMouseDown={(event) => { if (!required && event.target === event.currentTarget) onClose(); }}>
-    {required && <aside className="auth-gate-visual" aria-label="Afterscene"><div className="auth-gate-wordmark"><span className="brand-mark"><img src="/afterscene-mark.svg" alt="" /></span>afterscene<span className="brand-dot">.</span></div><div className="auth-film-art" aria-hidden="true"><span className="film-orbit film-orbit-one"/><span className="film-orbit film-orbit-two"/><span className="film-glow"/><span className="film-caption">AFTER THE CREDITS</span><span className="film-title">Your films.<br/>Your people.</span></div><span className="auth-gate-footer">A quieter corner for people who love movies.</span></aside>}
+    {required && <aside className="auth-gate-visual" aria-label="Afterscene"><div className="auth-gate-wordmark"><span className="brand-mark"><img src={brandMark} alt="" /></span>afterscene<span className="brand-dot">.</span></div><div className="auth-film-art" aria-hidden="true"><span className="film-orbit film-orbit-one"/><span className="film-orbit film-orbit-two"/><span className="film-glow"/><span className="film-caption">AFTER THE CREDITS</span><span className="film-title">Your films.<br/>Your people.</span></div><span className="auth-gate-footer">A quieter corner for people who love movies.</span></aside>}
     <section className={`auth-dialog ${required ? 'auth-dialog-gate' : ''}`} role="dialog" aria-modal="true" aria-labelledby="auth-title">
-      {!required && <button className="auth-close" onClick={onClose} aria-label="Close dialog"><X size={18}/></button>}
-      <div className="auth-brand"><span className="brand-mark"><img src="/afterscene-mark.svg" alt="" /></span><span>afterscene<span className="brand-dot">.</span></span></div>
+      <button className="auth-close" onClick={onClose} aria-label={required ? 'Back to AfterScene home' : 'Close dialog'}><X size={18}/></button>
+      <div className="auth-brand"><span className="brand-mark"><img src={brandMark} alt="" /></span><span>afterscene<span className="brand-dot">.</span></span></div>
       <span className="auth-eyebrow">{mode === 'signup' ? 'JOIN AFTERSCENE' : 'YOUR MOVIE SPACE'}</span>
       <h2 id="auth-title">{mode === 'signup' ? 'Create your account' : 'Welcome back'}</h2>
       <p className="auth-subtitle">{mode === 'signup' ? 'Save films, share your take, find your people.' : 'Sign in to continue.'}</p>

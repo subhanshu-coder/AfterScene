@@ -29,6 +29,10 @@ Import the repository using Vercel Services. The root `vercel.json` defines a Vi
 
 Set `TMDB_API_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (or `SUPABASE_ANON_KEY`), and `SUPABASE_SERVICE_ROLE_KEY` as backend-only variables. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (or `VITE_SUPABASE_ANON_KEY`) for the frontend service. Never expose the service-role key using a `VITE_*` variable. Apply Supabase migrations before using the corresponding database features.
 
+## GitHub Pages deployment
+
+The repository is published at `https://subhanshu-coder.github.io/AfterScene/` using the `pages.yml` workflow. That workflow builds the Vite app with the `/AfterScene/` asset base and calls the Render API at `https://afterscene.onrender.com`. Add the Supabase project URL and publishable key as GitHub Actions repository variables named `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` so sign-in works on the static site. The backend allows the Pages origin through CORS. In Supabase Auth URL settings, include `https://subhanshu-coder.github.io/AfterScene/` in the allowed redirect URLs. GitHub Pages is static hosting; it does not run the Express server.
+
 ## API
 
 - `GET /health` — process health

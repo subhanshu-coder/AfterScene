@@ -1,6 +1,5 @@
 import { supabase } from '../lib/supabase';
-
-const apiBase = import.meta.env.PROD ? '' : import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
+import { apiBase } from './apiBase';
 
 export type UserMovieState = { rating: number | null; watchlistStatus: 'want_to_watch' | 'watching' | 'watched' | 'dropped' | 'favorite' | null };
 
