@@ -20,6 +20,8 @@ test('health and readiness return status without leaking configuration', async (
   const [healthResponse, readyResponse] = await Promise.all([fetch(`${apiUrl}/health`), fetch(`${apiUrl}/ready`)]);
   assert.equal(healthResponse.status, 200);
   assert.deepEqual(await healthResponse.json(), { status: 'ok' });
+  assert.match(healthResponse.headers.get('x-request-id') ?? '', /^[0-9a-f-]{36}$/i);
+  assert.equal(healthResponse.headers.get('cache-control'), 'no-store');
   const tmdb = Boolean(process.env.TMDB_API_KEY);
   const supabaseAuth = Boolean(process.env.SUPABASE_URL && (process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY));
   const supabaseWrites = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
