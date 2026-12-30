@@ -16,10 +16,12 @@ import SchedulePage from './components/SchedulePage';
 import MovieDetailDialog from './components/MovieDetailDialog';
 import { discoverMovies, getHotstarMovies, getMovieSchedule, getStreamingMovies, getMoodMovies, searchMovies } from './services/movies';
 import { getMyWatchlist, saveWatchlist } from './services/movieActions';
+import { apiBase } from './services/apiBase';
 import { supabase } from './lib/supabase';
 import type { Movie } from './types/movie';
 
 const imageBase = 'https://image.tmdb.org/t/p/w500';
+const brandMark = `${import.meta.env.BASE_URL}afterscene-mark.svg`;
 
 function App() {
   const navigate = useNavigate();
@@ -72,7 +74,7 @@ function App() {
     { label: 'For you', icon: Home }, { label: 'Community', icon: Users }, { label: 'Schedule', icon: CalendarDays }, { label: 'My movies', icon: Bookmark }, { label: 'My profile', icon: CircleUserRound },
   ];
   const movieIdFromPath = location.pathname.match(/^\/movie\/(\d+)$/)?.[1];
-  const routeMovie = useQuery({ queryKey: ['movie-route', movieIdFromPath], enabled: Boolean(movieIdFromPath), queryFn: async ({ signal }) => { const response = await fetch(`${import.meta.env.PROD ? '' : import.meta.env.VITE_API_URL ?? 'http://localhost:4000'}/api/movies/${movieIdFromPath}`, { signal }); if (!response.ok) throw new Error('Movie details could not be loaded.'); const data = await response.json() as Partial<Movie>; return { id: Number(data.id ?? movieIdFromPath), title: data.title ?? 'Movie', overview: data.overview ?? '', poster_path: data.poster_path ?? null, backdrop_path: data.backdrop_path ?? null, release_date: data.release_date ?? '', vote_average: data.vote_average ?? 0, genre_ids: data.genre_ids ?? [] } as Movie; } });
+  const routeMovie = useQuery({ queryKey: ['movie-route', movieIdFromPath], enabled: Boolean(movieIdFromPath), queryFn: async ({ signal }) => { const response = await fetch(`${apiBase}/api/movies/${movieIdFromPath}`, { signal }); if (!response.ok) throw new Error('Movie details could not be loaded.'); const data = await response.json() as Partial<Movie>; return { id: Number(data.id ?? movieIdFromPath), title: data.title ?? 'Movie', overview: data.overview ?? '', poster_path: data.poster_path ?? null, backdrop_path: data.backdrop_path ?? null, release_date: data.release_date ?? '', vote_average: data.vote_average ?? 0, genre_ids: data.genre_ids ?? [] } as Movie; } });
   const profileIdFromPath = location.pathname.match(/^\/profile\/([0-9a-f-]+)$/i)?.[1];
   useEffect(() => { if (!movieIdFromPath) setSelectedMovie(null); }, [movieIdFromPath]);
   const openMovie = (movie: Movie) => { setSelectedMovie(movie); navigate(`/movie/${movie.id}`, { state: { from: location.pathname } }); };
@@ -84,8 +86,10 @@ function App() {
     window.setTimeout(() => setToast(''), 2800);
   };
 
-  if (!authReady) return <div className="auth-loading" aria-label="Loading your session"><span className="brand-mark"><img src="/afterscene-mark.svg" alt="" /></span></div>;
-  if (!userId) return <><LandingPage onSignIn={() => setAuthMode('signin')} onCreateAccount={() => setAuthMode('signup')}/>{authMode && <AuthDialog mode={authMode} required onClose={() => setAuthMode(null)} onModeChange={setAuthMode} onSuccess={(name) => { setUserName(name); setAuthMode(null); }}/>}</>;
+  if (!authReady) return <div className="auth-loading" aria-label="Loading your session"><span className="brand-mark"><img src={brandMark} alt="" /></span></div>;
+  if (!userId) return authMode
+    ? <AuthDialog mode={authMode} required onClose={() => setAuthMode(null)} onModeChange={setAuthMode} onSuccess={(name) => { setUserName(name); setAuthMode(null); }}/>
+    : <LandingPage onSignIn={() => setAuthMode('signin')} onCreateAccount={() => setAuthMode('signup')}/>;
 
   const accountAction = async () => {
     if (!userName) return setAuthMode('signin');
@@ -114,7 +118,7 @@ function App() {
 
   return <div className="app-shell">
     <aside className={`sidebar ${mobileNav ? 'sidebar-open' : ''}`}>
-      <div className="brand"><span className="brand-mark"><img src="/afterscene-mark.svg" alt="" /></span><span>afterscene<span className="brand-dot">.</span></span><button className="icon-button close-nav" onClick={() => setMobileNav(false)} aria-label="Close menu"><X size={19} /></button></div>
+      <div className="brand"><span className="brand-mark"><img src={brandMark} alt="" /></span><span>afterscene<span className="brand-dot">.</span></span><button className="icon-button close-nav" onClick={() => setMobileNav(false)} aria-label="Close menu"><X size={19} /></button></div>
       <div className="nav-drawer-heading"><b>All pages</b><span>Choose a section to open</span></div>
       <div className="profile-switch"><div className="avatar avatar-lime">{userName?.slice(0, 1).toUpperCase() ?? 'R'}</div><div className="profile-switch-copy"><b>{userName ?? 'Your movie self'}</b><span>{userName ? 'Your space' : 'Make it yours'}</span></div><ChevronDown size={16} /></div>
       <div className="nav-caption">YOUR SPACE</div>
@@ -125,7 +129,7 @@ function App() {
     {mobileNav && <button className="nav-scrim" onClick={() => setMobileNav(false)} aria-label="Close navigation" />}
 
     <main className="main-column">
-      <header className="topbar"><div className="mobile-brand"><span className="brand-mark"><img src="/afterscene-mark.svg" alt="" /></span>afterscene<span className="brand-dot">.</span></div><div className="breadcrumbs"><span>Home</span><span className="crumb-divider">/</span><b>{activeNav}</b></div><div className="topbar-actions"><button className="icon-button theme-toggle" onClick={() => setLightMode((mode) => !mode)} aria-label={lightMode ? 'Switch to dark mode' : 'Switch to light mode'} title={lightMode ? 'Dark mode' : 'Light mode'}>{lightMode ? <Moon size={18}/> : <Sun size={18}/>}</button><button className="icon-button search-shortcut" onClick={() => document.getElementById('movie-search')?.focus()} aria-label="Search movies"><Search size={18}/></button><NotificationCenter userId={userId} onNavigate={(path) => { navigate(path); if (path.startsWith('/community')) setActiveNav('Community'); else if (path.startsWith('/schedule')) setActiveNav('Schedule'); else if (path.startsWith('/notifications')) setActiveNav('Notifications'); }}/><button className="top-avatar" onClick={() => { if (userId) openProfile(userId); setMobileNav(false); }} aria-label="Open your profile">{accountProfile.data ? <img src={avatarUrl(accountProfile.data) ?? ''} alt=""/> : userName?.slice(0, 1).toUpperCase() ?? <Users size={16}/>}</button></div></header>
+      <header className="topbar"><div className="mobile-brand"><span className="brand-mark"><img src={brandMark} alt="" /></span>afterscene<span className="brand-dot">.</span></div><div className="breadcrumbs"><span>Home</span><span className="crumb-divider">/</span><b>{activeNav}</b></div><div className="topbar-actions"><button className="icon-button theme-toggle" onClick={() => setLightMode((mode) => !mode)} aria-label={lightMode ? 'Switch to dark mode' : 'Switch to light mode'} title={lightMode ? 'Dark mode' : 'Light mode'}>{lightMode ? <Moon size={18}/> : <Sun size={18}/>}</button><button className="icon-button search-shortcut" onClick={() => document.getElementById('movie-search')?.focus()} aria-label="Search movies"><Search size={18}/></button><NotificationCenter userId={userId} onNavigate={(path) => { navigate(path); if (path.startsWith('/community')) setActiveNav('Community'); else if (path.startsWith('/schedule')) setActiveNav('Schedule'); else if (path.startsWith('/notifications')) setActiveNav('Notifications'); }}/><button className="top-avatar" onClick={() => { if (userId) openProfile(userId); setMobileNav(false); }} aria-label="Open your profile">{accountProfile.data ? <img src={avatarUrl(accountProfile.data) ?? ''} alt=""/> : userName?.slice(0, 1).toUpperCase() ?? <Users size={16}/>}</button></div></header>
 
       <div className={`content-wrap ${activeNav === 'Community' ? 'page-community' : activeNav === 'My movies' ? 'page-watchlist' : activeNav === 'Schedule' ? 'page-schedule' : activeNav === 'My profile' ? 'page-profile' : activeNav === 'Notifications' ? 'page-notifications' : ''}`}>
         {activeNav === 'Community' && <CommunityFeed userId={userId} onSignIn={() => setAuthMode('signin')} onOpenMovie={openMovie} onOpenProfile={openProfile}/>}
