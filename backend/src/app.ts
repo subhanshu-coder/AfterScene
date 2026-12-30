@@ -53,7 +53,13 @@ app.use((request, response, next) => {
 app.get(['/health', '/api/health'], (_request, response) => response.json({ status: 'ok' }));
 app.get(['/ready', '/api/ready'], (_request, response) => {
   const tmdbConfigured = Boolean(process.env.TMDB_API_KEY);
-  response.status(tmdbConfigured ? 200 : 503).json({ status: tmdbConfigured ? 'ready' : 'degraded', dependencies: { tmdb: tmdbConfigured } });
+  const supabaseAuthConfigured = Boolean(env.SUPABASE_URL && (env.SUPABASE_PUBLISHABLE_KEY ?? env.SUPABASE_ANON_KEY));
+  const supabaseWritesConfigured = Boolean(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY);
+  const ready = tmdbConfigured && supabaseAuthConfigured && supabaseWritesConfigured;
+  response.status(ready ? 200 : 503).json({
+    status: ready ? 'ready' : 'degraded',
+    dependencies: { tmdb: tmdbConfigured, supabaseAuth: supabaseAuthConfigured, supabaseWrites: supabaseWritesConfigured },
+  });
 });
 app.use('/api/movies', movieRoutes);
 app.use('/api', (_request, response) => response.status(404).json({ error: { code: 'NOT_FOUND', message: 'That page could not be found.' } }));
