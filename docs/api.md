@@ -7,9 +7,9 @@ Base path: `/api`. Errors use `{ "error": { "code": "...", "message": "..." } }`
 | Method | Path | Auth | Purpose |
 | --- | --- | --- | --- |
 | GET | `/health` | No | Liveness check |
-| GET | `/ready` | No | Readiness and dependency configuration |
+| GET | `/ready` | No | Readiness; returns 503 if TMDB, Supabase auth, or Supabase write credentials are missing |
 | GET | `/api/health` | No | Liveness check through the API proxy |
-| GET | `/api/ready` | No | Readiness through the API proxy |
+| GET | `/api/ready` | No | Readiness through the API proxy, with the same dependency checks |
 
 ## Movie discovery
 

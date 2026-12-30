@@ -13,6 +13,10 @@ Never add a service-role key to a `VITE_*` variable. Supabase publishable/anon k
 
 Public catalog responses return explicit `Cache-Control` headers so Vercel's shared cache can reuse popular TMDB discovery results. The browser cache is short; the shared cache uses a five-minute lifetime with stale-while-revalidate. User-scoped watchlist, rating, and profile responses must remain outside public caching. In-process TMDB caches are per backend instance, so shared CDN caching also reduces repeated requests when serverless instances do not share memory.
 
+## Render backend
+
+Deploy the Express API as a Node web service from the repository root. Use Node 22, install with `corepack pnpm install --frozen-lockfile`, build with `pnpm --filter @afterscene/backend build`, and start with `pnpm --filter @afterscene/backend start`. Set the service health check path to `/health` and provide `TMDB_API_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (or `SUPABASE_ANON_KEY`), and `SUPABASE_SERVICE_ROLE_KEY` as Render environment variables. Set `CLIENT_URL` to the exact browser origin that calls the API. Never put the service-role key in a frontend variable.
+
 ## Docker
 
 The multi-stage Dockerfiles build a static Nginx frontend and a non-root Node API. `docker compose up --build` serves the product at `http://localhost:8080` and proxies `/api` to the backend. Supabase remains hosted; Docker Compose does not start a local database.
