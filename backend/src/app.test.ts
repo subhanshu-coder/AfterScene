@@ -20,9 +20,15 @@ test('health and readiness return status without leaking configuration', async (
   const [healthResponse, readyResponse] = await Promise.all([fetch(`${apiUrl}/health`), fetch(`${apiUrl}/ready`)]);
   assert.equal(healthResponse.status, 200);
   assert.deepEqual(await healthResponse.json(), { status: 'ok' });
-  const configured = Boolean(process.env.TMDB_API_KEY);
+  const tmdb = Boolean(process.env.TMDB_API_KEY);
+  const supabaseAuth = Boolean(process.env.SUPABASE_URL && (process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY));
+  const supabaseWrites = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+  const configured = tmdb && supabaseAuth && supabaseWrites;
   assert.equal(readyResponse.status, configured ? 200 : 503);
-  assert.deepEqual(await readyResponse.json(), { status: configured ? 'ready' : 'degraded', dependencies: { tmdb: configured } });
+  assert.deepEqual(await readyResponse.json(), {
+    status: configured ? 'ready' : 'degraded',
+    dependencies: { tmdb, supabaseAuth, supabaseWrites },
+  });
 });
 
 test('movie discovery explains when the server TMDB key is missing', async () => {
