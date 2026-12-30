@@ -1,4 +1,5 @@
 import type { MovieResponse } from '../types/movie';
+import { apiBase } from './apiBase';
 
 type MovieApiError = { error?: { message?: string } };
 type MovieApiParams = Record<string, string | number | undefined>;
