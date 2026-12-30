@@ -33,6 +33,13 @@ test('health and readiness return status without leaking configuration', async (
   });
 });
 
+test('health aliases return the same liveness response without caching', async () => {
+  const response = await fetch(`${apiUrl}/api/health`);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { status: 'ok' });
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+});
+
 test('movie discovery explains when the server TMDB key is missing', async () => {
   if (process.env.TMDB_API_KEY) return;
   const response = await fetch(`${apiUrl}/api/movies/trending`);
