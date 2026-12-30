@@ -33,6 +33,11 @@ test('health and readiness return status without leaking configuration', async (
   });
 });
 
+test('GitHub Pages frontend is allowed by CORS', async () => {
+  const response = await fetch(`${apiUrl}/health`, { headers: { origin: 'https://subhanshu-coder.github.io' } });
+  assert.equal(response.headers.get('access-control-allow-origin'), 'https://subhanshu-coder.github.io');
+});
+
 test('health aliases return the same liveness response without caching', async () => {
   const response = await fetch(`${apiUrl}/api/health`);
   assert.equal(response.status, 200);
