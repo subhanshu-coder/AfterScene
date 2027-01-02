@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Clapperboard, Heart, Play, Sparkles, Users } from 'lucide-react';
+import { moviePreview } from '../data/moviePreview';
 import { discoverMovies } from '../services/movies';
 
 export default function LandingPage({ onSignIn, onCreateAccount }: { onSignIn: () => void; onCreateAccount: () => void }) {
-  const featured = useQuery({ queryKey: ['public-featured-film'], queryFn: ({ signal }) => discoverMovies(signal), staleTime: 5 * 60_000 });
+  const featured = useQuery({ queryKey: ['public-featured-film'], queryFn: ({ signal }) => discoverMovies(signal), staleTime: 5 * 60_000, placeholderData: { results: moviePreview, page: 1, total_pages: 1, total_results: moviePreview.length } });
   const movie = featured.data?.results.find((item) => item.backdrop_path) ?? featured.data?.results[0];
-  const backdrop = movie?.backdrop_path ? `https://image.tmdb.org/t/p/original${movie.backdrop_path}` : null;
+  const backdrop = movie?.backdrop_path ? `https://image.tmdb.org/t/p/w1280${movie.backdrop_path}` : null;
   const brandMark = `${import.meta.env.BASE_URL}afterscene-mark.svg`;
   return <main className="landing-page">
     <header className="landing-header"><a href="/" className="landing-brand"><img className="brand-mark-image" src={brandMark} alt="" aria-hidden="true"/> <span>afterscene<span>.</span></span></a><div><button className="landing-signin" onClick={onSignIn}>Sign in</button><button className="landing-join" onClick={onCreateAccount}>Join AfterScene <ArrowRight size={16}/></button></div></header>
@@ -19,7 +20,7 @@ export default function LandingPage({ onSignIn, onCreateAccount }: { onSignIn: (
       {featured.isPending && <p role="status">Loading movies…</p>}
       {featured.isError && <p role="alert">Movies couldn’t load. <button onClick={() => void featured.refetch()}>Try again</button></p>}
       {featured.data && <div className="landing-movie-grid">{featured.data.results.filter(movie => movie.poster_path).slice(0, 10).map(movie =>
-        <article key={movie.id}><img loading="lazy" src={`https://image.tmdb.org/t/p/w342${movie.poster_path}`} alt={`${movie.title} poster`}/><h3>{movie.title}</h3><small>{movie.release_date?.slice(0, 4)}</small></article>
+        <article key={movie.id}><img loading={movie.id === moviePreview[0]?.id ? "eager" : "lazy"} src={`https://image.tmdb.org/t/p/w342${movie.poster_path}`} alt={`${movie.title} poster`}/><h3>{movie.title}</h3><small>{movie.release_date?.slice(0, 4)}</small></article>
       )}</div>}
     </section>
     <footer className="landing-footer"><span>AFTERSCENE</span><span>Movies are better when the conversation continues.</span><Clapperboard size={17}/></footer>
