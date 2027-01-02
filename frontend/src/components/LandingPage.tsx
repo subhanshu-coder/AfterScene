@@ -14,6 +14,14 @@ export default function LandingPage({ onSignIn, onCreateAccount }: { onSignIn: (
       {movie && <aside className="landing-feature"><span>IN THE SPOTLIGHT</span><b>{movie.title}</b><small>{movie.release_date?.slice(0, 4) || 'Now showing in discovery'}</small></aside>}
       <div className="landing-frame" aria-hidden="true"><span/><span/><span/></div>
     </section>
+    <section className="landing-movies" aria-labelledby="landing-movies-title">
+      <h2 id="landing-movies-title">Trending movies</h2>
+      {featured.isPending && <p role="status">Loading movies…</p>}
+      {featured.isError && <p role="alert">Movies couldn’t load. <button onClick={() => void featured.refetch()}>Try again</button></p>}
+      {featured.data && <div className="landing-movie-grid">{featured.data.results.filter(movie => movie.poster_path).slice(0, 10).map(movie =>
+        <article key={movie.id}><img loading="lazy" src={`https://image.tmdb.org/t/p/w342${movie.poster_path}`} alt={`${movie.title} poster`}/><h3>{movie.title}</h3><small>{movie.release_date?.slice(0, 4)}</small></article>
+      )}</div>}
+    </section>
     <footer className="landing-footer"><span>AFTERSCENE</span><span>Movies are better when the conversation continues.</span><Clapperboard size={17}/></footer>
   </main>;
 }
