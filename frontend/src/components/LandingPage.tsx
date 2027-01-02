@@ -5,7 +5,8 @@ import { discoverMovies } from '../services/movies';
 
 export default function LandingPage({ onSignIn, onCreateAccount }: { onSignIn: () => void; onCreateAccount: () => void }) {
   const featured = useQuery({ queryKey: ['public-featured-film'], queryFn: ({ signal }) => discoverMovies(signal), staleTime: 5 * 60_000, placeholderData: { results: moviePreview, page: 1, total_pages: 1, total_results: moviePreview.length } });
-  const movie = featured.data?.results.find((item) => item.backdrop_path) ?? featured.data?.results[0];
+  const previewMovies = featured.data?.results ?? moviePreview;
+  const movie = previewMovies.find((item) => item.backdrop_path) ?? previewMovies[0];
   const backdrop = movie?.backdrop_path ? `https://image.tmdb.org/t/p/w1280${movie.backdrop_path}` : null;
   const brandMark = `${import.meta.env.BASE_URL}afterscene-mark.svg`;
   return <main className="landing-page">
@@ -17,9 +18,9 @@ export default function LandingPage({ onSignIn, onCreateAccount }: { onSignIn: (
     </section>
     <section className="landing-movies" aria-labelledby="landing-movies-title">
       <h2 id="landing-movies-title">Trending movies</h2>
-      {featured.isPending && <p role="status">Loading movies…</p>}
-      {featured.isError && <p role="alert">Movies couldn’t load. <button onClick={() => void featured.refetch()}>Try again</button></p>}
-      {featured.data && <div className="landing-movie-grid">{featured.data.results.filter(movie => movie.poster_path).slice(0, 10).map(movie =>
+      
+      {featured.isError && <p role="status">Showing recent picks. <button onClick={() => void featured.refetch()}>Refresh</button></p>}
+      {<div className="landing-movie-grid">{previewMovies.filter(movie => movie.poster_path).slice(0, 10).map(movie =>
         <article key={movie.id}><img loading={movie.id === moviePreview[0]?.id ? "eager" : "lazy"} src={`https://image.tmdb.org/t/p/w342${movie.poster_path}`} alt={`${movie.title} poster`}/><h3>{movie.title}</h3><small>{movie.release_date?.slice(0, 4)}</small></article>
       )}</div>}
     </section>
